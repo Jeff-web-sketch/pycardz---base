@@ -1,8 +1,8 @@
 # player.py
 # defines the basic structure of a player
-from .common import pick
+from common import pick
 
-class player:
+class Player:
     def __init__(self, p_type, name):
         self.hand=[]
         self.type=p_type

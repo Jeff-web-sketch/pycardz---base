@@ -2,8 +2,9 @@
 # the main file, includes game loop
 # [-1] == last char of str
 # [:1] == first char of str
-from random import randint
 from colorama import *
+from common import pick
+from player import Player
 init(autoreset=True)
 
 cards=['1r', '2r', '3r', '4r', '5r', '6r', '7r', '8r', '9r', 'x4', 'rr', 'sr', 'w','1b', '2b', '3b', '4b', '5b', '6b', '7b', '8b', '9b', 'rb', 'sb',
@@ -19,12 +20,10 @@ draw_pile=cards
 num_cards=7
 restart_turn=False
 
-jeff=player(p_type="HUMAN",name="Jeff")
-fred=player(p_type="BOT",name="fred")
+jeff=Player(p_type="HUMAN",name="Jeff")
+fred=Player(p_type="BOT",name="fred")
 players=[jeff,fred]
 order=[jeff,fred]
-
-
 
 
 def dist_cards(num_cards=7):
