@@ -1,34 +1,17 @@
 # pycardz - base
-# Created 12/16/26
-# Edited 12/17/26
+# the main file, includes game loop
 # [-1] == last char of str
 # [:1] == first char of str
 from random import randint
 from colorama import *
 init(autoreset=True)
+
 cards=['1r', '2r', '3r', '4r', '5r', '6r', '7r', '8r', '9r', 'x4', 'rr', 'sr', 'w','1b', '2b', '3b', '4b', '5b', '6b', '7b', '8b', '9b', 'rb', 'sb',
        '1g', '2g', '3g', '4g', '5g', '6g', '7g', '8g', '9g', 'rg', 'sg','1y', '2y', '3y', '4y', '5y', '6y', '7y', '8y', '9y', 'ry', 'sy']
 
 special_cards=["w","sy","sg","sr","sb","rr","rb","sb","rg"]
 wild_cards=["x4"]
 
-def pick(x):
-    return x[randint(0,len(x)-1)]
-
-class player:
-    def __init__(self, p_type, name):
-        self.hand=[]
-        self.type=p_type
-        self.name=name
-        self.turn_skipped=False
-        
-        if self.turn_skipped:
-            self.turn_skipped==False 
-        
-    def give_cards(self,amt):
-        for i in range(amt):
-            self.hand.append(pick(cards))
-            
 discard=pick(cards)
 discarded=[]
 draw_pile=[]
@@ -40,6 +23,9 @@ jeff=player(p_type="HUMAN",name="Jeff")
 fred=player(p_type="BOT",name="fred")
 players=[jeff,fred]
 order=[jeff,fred]
+
+
+
 
 def dist_cards(num_cards=7):
     for b in players:
@@ -154,17 +140,6 @@ def loop():
                                 continue
                     print(i.name,"played",play)
                     break
-                
-                    '''elif play in wild_cards and play != discard[len(discard)-1]:
-                    discarded.append(play)
-                    i.hand.remove(play)
-                    print(i.name,"played",play)
-                    
-                    drawer=players[players.index(i)+1]
-                    drawer.give_cards(4)
-                    print(drawer.name, "drew 4 cards")
-                    print(fred.hand)
-                    break'''
                     
                 else:
                     print("Invalid play, try again")
