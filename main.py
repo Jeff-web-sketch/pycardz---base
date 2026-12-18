@@ -13,12 +13,12 @@ cards=['1r', '2r', '3r', '4r', '5r', '6r', '7r', '8r', '9r', 'x4', 'rr', 'sr', '
 special_cards=["w","sy","sg","sr","sb","rr","rb","sb","rg"]
 wild_cards=["x4"]
 
-discard=pick(cards)
-discarded=[]
-draw_pile=[]
-draw_pile=cards
-num_cards=7
-restart_turn=False
+discard=pick(cards) # Set the discard pile
+discarded=[] # Keep track of the previous discarded cards
+draw_pile=[] # Cards not currently in use
+draw=""
+#draw_pile=cards
+num_cards=7 # Starting cards
 
 jeff=Player(p_type="HUMAN",name="Jeff")
 fred=Player(p_type="BOT",name="fred")
@@ -26,11 +26,28 @@ players=[jeff,fred]
 order=[jeff,fred]
 
 
-def dist_cards(num_cards=7):
+def dist_cards(input_list, num_cards=7):
     for b in players:
         for i in range(num_cards):
-            b.hand.append(pick(cards))
-                
+            k=pick(input_list)
+            b.hand.append(k)
+            input_list.remove(k)
+    draw=pick(input_list)
+    input_list.remove(draw)
+            
+def set_draw_pile(input_list,output_list):
+    for j in input_list:
+        if j not in wild_cards:
+            output_list.append(j) # Todo: add a condition at the top
+            output_list.append(j) # Append twice, so there are 2 of each normal card
+        else:
+            if j == "x4":
+                for i in range(4):
+                    output_list.append(j)
+            if j == "w":
+                for i in range(8):
+                    output_list.append(j)
+
 def loop():
     global discard, restart_turn
     color=Fore.WHITE
@@ -146,7 +163,8 @@ def loop():
         
 
 if __name__ == "__main__":
-    dist_cards()
+    set_draw_pile(cards, draw_pile)
+    dist_cards(draw_pile)
     while True: loop()
         
         
