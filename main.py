@@ -1,5 +1,5 @@
 # pycardz - base
-# Version 1.0 alpha
+# Version 1.1.1 alpha
 # the main file, includes game loop
 # [-1] == last char of str
 # [:1] == first char of str
@@ -80,7 +80,17 @@ def loop():
         color=Fore.CYAN
 
     print("Discard:",color+("".join(discard)))
-        
+    
+    if len(draw_pile) <= 10: # Handle reshuffling the discard pile when you run out of cards
+        print(Fore.LIGHTMAGENTA_EX+"Reshuffling cards")
+        # add stuff to reshuffle
+        shuffled_deck=[]
+        for m in range(): # Shuffle the discard a bunch before replenishing the draw pile
+            discarded.shuffle()
+        for n in discard:
+            draw_pile.append(n)
+        discarded.clear()
+    
     for i in players:
         if len(i.hand) <= 0:
             print("Player", e, "wins!")
