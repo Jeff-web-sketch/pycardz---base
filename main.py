@@ -11,6 +11,7 @@ from common import pick
 from player import Player
 init(autoreset=True)
 
+# Cards (excluding wild cards) are formatted with number or first letter of name of card, and then the color
 cards=['1r', '2r', '3r', '4r', '5r', '6r', '7r', '8r', '9r', 'x4', 'rr', 'sr', 'w','1b', '2b', '3b', '4b', '5b', '6b', '7b', '8b', '9b', 'rb', 'sb',
        '1g', '2g', '3g', '4g', '5g', '6g', '7g', '8g', '9g', 'rg', 'sg','1y', '2y', '3y', '4y', '5y', '6y', '7y', '8y', '9y', 'ry', 'sy']
 
@@ -24,6 +25,7 @@ draw=""
 num_normal_cards=2
 #draw_pile=cards
 num_cards=7 # Starting cards
+game_over=False
 
 jeff=Player(p_type="HUMAN",name="Jeff")
 fred=Player(p_type="BOT",name="fred")
@@ -59,6 +61,12 @@ def set_draw_pile(input_list,output_list,num_normal_cards=2):
 
 def loop():
     global discard, restart_turn
+    
+    for e in players:
+        if len(e.hand) == 0:
+            print("Player", e, "wins!")
+            break
+    
     color=Fore.WHITE
     if discard[-1] == "r":
         color=Fore.RED
@@ -72,92 +80,93 @@ def loop():
         color=Fore.CYAN
 
     print("Discard:",color+("".join(discard)))
-    for e in players:
-        if len(e.hand) == 0:
-            print("Player", e, "wins!")
-            break
+        
     for i in players:
-            while True:
-                if i.type == "HUMAN":
-                    print("Your hand:", ", ".join(i.hand))
-                if i.type == "HUMAN":
-                    play=input("Which card? (type d to draw) >>> ")
-                elif i.type == "BOT":
-                    for l in i.hand:
-                        if l[-1] == discard[-1] or l[:1] == discard[:1]:
-                            play=l
-                            break
-                        else:
-                            if l in wild_cards:
-                                pass # Todo: add stuff
-                            else:
-                                play="d" # Have the bot draw a card
-                else:
-                    raise Exception("Invalid player type:",i.type)
-                    
-                
-                if play == "d":
-                    e=False
-                    for d in i.hand:
-                        if d[-1] == discard[-1] or d[:1] == discard[:1]:
-                            e==True
-                            print("Invalid, you cannot draw at this time. Hint: ",d)
-                            restart_turn=True
-                            continue
-                        
-                    if e == False:
-                        drawn_card=pick(cards)
-                        i.hand.append(drawn_card)
-                        print(i.name,"drew",drawn_card)
+        if len(i.hand) <= 0:
+            print("Player", e, "wins!")
+            game_over=True
+        while True:
+            if i.type == "HUMAN":
+                print("Your hand:", ", ".join(i.hand))
+            if i.type == "HUMAN":
+                play=input("Which card? (type d to draw) >>> ")
+            elif i.type == "BOT":
+                for l in i.hand:
+                    if l[-1] == discard[-1] or l[:1] == discard[:1]:
+                        play=l
                         break
+                    else:
+                        if l in wild_cards:
+                            pass # Todo: add stuff
+                        else:
+                            play="d" # Have the bot draw a card
+            else:
+                raise Exception("Invalid player type:",i.type)
                 
-                elif play[-1] == discard[len(discard)-1][-1] or play[-1] in wild_cards or play[:1] == discard[:1]:
-                    if play in wild_cards: # Check if the card was a wild card, and if you can leaglly play it now
-                        if len(play) > 1: # Exclude single letter cards, eg: W
-                            for c in i.hand:
-                                if c[-1] == discard[-1]:
-                                    print("Invalid, must play a valid card. Hint:",c)
-                                    continue
-                                else:
-                                    if players.index(i)+1 > len(players)-1:
-                                        drawer=players[0]
-                                    else:
-                                        drawer=players[players.index(i)+1]
-                                    drawer.give_cards(play[-1])
-                                    print(drawer.name, "drew",play[:1],"cards")
-                                    
-                    for h in special_cards[-1]:
-                        if play[-1] == h[-1]:
-                            if play[-1] == "s":
-                                i-=1
-                                
-                    # Change the discard, and update hand        
-                    discarded.append(play)
-                    discard=play
-                    i.hand.remove(play)
+            
+            if play == "d":
+                e=False
+                for d in i.hand:
+                    if d[-1] == discard[-1] or d[:1] == discard[:1]:
+                        e==True
+                        print("Invalid, you cannot draw at this time. Hint: ",d)
+                        restart_turn=True
+                        continue
                     
-                    # Check what color the player wants to do if they played a wild card
-                    if play in wild_cards:
-                        while True:
-                            if i.type == "HUMAN":
-                                g=input("What color (r,g,b,y)? >>> ")
-                                if g == "r" or g == "g" or g == "b" or g == "y":
-                                    discard=play+g
-                                else:
-                                    print("Invalid color")
-                                    continue
-                            else:
-                                discard=pick(["r","g","b","y"])
-                            
-                    print(i.name,"played",play)
+                if e == False:
+                    drawn_card=pick(cards)
+                    i.hand.append(drawn_card)
+                    print(i.name,"drew",drawn_card)
                     break
-                    
-                else:
-                    print("Invalid play, try again")
-                    continue
+            
+            elif play[-1] == discard[len(discard)-1][-1] or play[-1] in wild_cards or play[:1] == discard[:1]:
+                if play in wild_cards: # Check if the card was a wild card, and if you can leaglly play it now
+                    if len(play) > 1: # Exclude single letter cards, eg: W
+                        for c in i.hand:
+                            if c[-1] == discard[-1]:
+                                print("Invalid, must play a valid card. Hint:",c)
+                                continue
+                            else:
+                                if players.index(i)+1 > len(players)-1:
+                                    drawer=players[0]
+                                else:
+                                    drawer=players[players.index(i)+1]
+                                drawer.give_cards(play[-1])
+                                print(drawer.name, "drew",play[:1],"cards")
+                                
+                for h in special_cards[-1]:
+                    if play[-1] == h[-1]:
+                        if play[-1] == "s":
+                            i-=1
+                            
+                # Change the discard, and update hand        
+                discarded.append(play)
+                discard=play
+                i.hand.remove(play)
+                
+                # Check what color the player wants to do if they played a wild card. For bots, it just picks a color
+                if play in wild_cards:
+                    while True:
+                        if i.type == "HUMAN":
+                            g=input("What color (r,g,b,y)? >>> ")
+                            if g == "r" or g == "g" or g == "b" or g == "y":
+                                discard=play+g
+                            else:
+                                print("Invalid color")
+                                continue
+                        else:
+                            discard=pick(["r","g","b","y"])
+                        
+                print(i.name,"played",play)
+                break
+                
+            else:
+                print("Invalid play, try again")
+                continue
         
 
 if __name__ == "__main__":
     set_draw_pile(cards, draw_pile)
     dist_cards(draw_pile)
-    while True: loop()
+    print(draw_pile)
+    while not game_over: loop()
