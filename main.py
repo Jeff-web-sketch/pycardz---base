@@ -6,32 +6,34 @@
 
 # Todo: add actions for skips and reverses, ect.
 
+# Import libs
 from colorama import *
 from common import pick
 from player import Player
 init(autoreset=True)
 
+# Set vars
 # Cards (excluding wild cards) are formatted with number or first letter of name of card, and then the color
 cards=['1r', '2r', '3r', '4r', '5r', '6r', '7r', '8r', '9r', 'x4', 'rr', 'sr', 'w','1b', '2b', '3b', '4b', '5b', '6b', '7b', '8b', '9b', 'rb', 'sb',
        '1g', '2g', '3g', '4g', '5g', '6g', '7g', '8g', '9g', 'rg', 'sg','1y', '2y', '3y', '4y', '5y', '6y', '7y', '8y', '9y', 'ry', 'sy']
 
-special_cards=["w","sy","sg","sr","sb","rr","rb","sb","rg"]
-wild_cards=["x4"]
+special_cards=["w","sy","sg","sr","sb","rr","rb","sb","rg"] # Define which cards have speical actions
+wild_cards=["x4"] # Define which cards have the color picker once played
 
 discard=pick(cards) # Set the discard pile
 discarded=[] # Keep track of the previous discarded cards
 draw_pile=[] # Cards not currently in use
-draw=""
-num_normal_cards=2
-#draw_pile=cards
+num_normal_cards=2 # Determine the number of each 'normal' card, cards like 1-9
 num_cards=7 # Starting cards
-game_over=False
+game_over=False # Used in main loop
 
+# Define players. Todo: turn into files for players
 jeff=Player(p_type="HUMAN",name="Jeff")
 fred=Player(p_type="BOT",name="fred")
 bob=Player(p_type="BOT",name="bob")
 rob=Player(p_type="BOT",name="rob")
 leberts=Player(p_type="BOT",name="leberts")
+
 players=[jeff,fred,bob,rob,leberts]
 order=[jeff,fred,bob,rob,leberts]
 
@@ -42,8 +44,6 @@ def dist_cards(input_list, num_cards=7):
             k=pick(input_list)
             b.hand.append(k)
             input_list.remove(k)
-    draw=pick(input_list)
-    input_list.remove(draw)
             
 def set_draw_pile(input_list,output_list,num_normal_cards=2):
     for j in input_list:
@@ -126,6 +126,7 @@ def loop():
                 if e == False:
                     drawn_card=pick(cards)
                     i.hand.append(drawn_card)
+                    draw_pile.remove(drawn_card)
                     print(i.name,"drew",drawn_card)
                     break
             
