@@ -30,6 +30,7 @@ draw_pile=[] # Cards not currently in use
 num_normal_cards=2 # Determine the number of each 'normal' card, cards like 1-9
 num_cards=7 # Starting cards
 game_over=False # Used in main loop
+round_num=0
 
 for o in os.listdir("players/"):
     if o.endswith(".pcs"):
@@ -42,7 +43,7 @@ players=return_players()
 all_players=players
 winner=""
 keep_playing=True
-
+restart_turn=False
 
 def dist_cards(input_list, num_cards=7, shuffles=10):
     for b in players:
@@ -68,7 +69,7 @@ def set_draw_pile(input_list,output_list,num_normal_cards=2):
                     output_list.append(j)
 
 def loop():
-    global discard, restart_turn
+    global discard, restart_turn, round_num
     
     color=Fore.WHITE
     if discard[-1] == "r":
@@ -81,8 +82,10 @@ def loop():
         color=Fore.YELLOW
     elif discard in wild_cards:
         color=Fore.CYAN
-
-    print("Discard:",color+("".join(discard)))
+    print("-----------------------")
+    round_num+=1
+    print(Fore.YELLOW+f"Round: {round_num}")
+    print(color+f"Discard: {(''.join(discard))}")
     
     if len(draw_pile) <= 10: # Handle reshuffling the discard pile when you run out of cards
         print(Fore.LIGHTMAGENTA_EX+"Reshuffling cards")
@@ -101,7 +104,7 @@ def loop():
                 winner=i.name
                 game_over=True
             if i.type == "HUMAN":
-                print("Your hand:", ", ".join(i.hand))
+                print(Fore.MAGENTA+f"Your hand:  {', '.join(i.hand)}")
             if i.type == "HUMAN":
                 play=input("Which card? (type d to draw) >>> ")
             elif i.type == "BOT":
@@ -122,17 +125,22 @@ def loop():
                 e=False
                 for d in i.hand:
                     if d[-1] == discard[-1] or d[:1] == discard[:1]:
-                        e==True
+                        e=True
                         print("Invalid, you cannot draw at this time. Hint: ",d)
                         restart_turn=True
-                        continue
-                    
+                        break
+                
                 if e == False:
                     drawn_card=pick(draw_pile)
                     i.hand.append(drawn_card)
                     draw_pile.remove(drawn_card)
                     print(i.name,"drew",drawn_card)
+                    e=True
                     break
+                
+            if restart_turn:
+                restart_turn=False
+                continue
             
             elif play[-1] == discard[len(discard)-1][-1] or play[-1] in wild_cards or play[:1] == discard[:1]:
                 if play in wild_cards: # Check if the card was a wild card, and if you can leaglly play it now
