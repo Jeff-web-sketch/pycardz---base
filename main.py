@@ -1,6 +1,7 @@
 # pycardz - base
-# Version 1.1.1 alpha
+# Version 1.1.2 alpha
 # the main file, includes game loop
+
 # [-1] == last char of str
 # [:1] == first char of str
 
@@ -11,11 +12,13 @@ from colorama import *
 from common import pick
 from player import Player
 init(autoreset=True)
+from random import shuffle
 
 # Set vars
 # Cards (excluding wild cards) are formatted with number or first letter of name of card, and then the color
-cards=['1r', '2r', '3r', '4r', '5r', '6r', '7r', '8r', '9r', 'x4', 'rr', 'sr', 'w','1b', '2b', '3b', '4b', '5b', '6b', '7b', '8b', '9b', 'rb', 'sb',
-       '1g', '2g', '3g', '4g', '5g', '6g', '7g', '8g', '9g', 'rg', 'sg','1y', '2y', '3y', '4y', '5y', '6y', '7y', '8y', '9y', 'ry', 'sy']
+cards=['1r', '2r', '3r', '4r', '5r', '6r', '7r', '8r', '9r','1b', '2b', '3b', '4b', '5b', '6b', '7b', '8b', '9b',
+       '1g', '2g', '3g', '4g', '5g', '6g', '7g', '8g', '9g','1y', '2y', '3y', '4y', '5y', '6y', '7y', '8y', '9y']
+        # removed 'x4' because not working, , 'rr', 'sr', 'w', 'w', 'rg', 'sg', 'ry', 'sy'
 
 special_cards=["w","sy","sg","sr","sb","rr","rb","sb","rg"] # Define which cards have speical actions
 wild_cards=["x4"] # Define which cards have the color picker once played
@@ -35,12 +38,17 @@ rob=Player(p_type="BOT",name="rob")
 leberts=Player(p_type="BOT",name="leberts")
 
 players=[jeff,fred,bob,rob,leberts]
-order=[jeff,fred,bob,rob,leberts]
+all_players=players
+
+winner=""
+keep_playing=True
 
 
-def dist_cards(input_list, num_cards=7):
+def dist_cards(input_list, num_cards=7, shuffles=10):
     for b in players:
-        for i in range(num_cards):
+        for i in range(shuffles): # Make sure the cards are really shuffled
+            shuffle(input_list)
+        for i in range(num_cards): # Get randint from other laptop. Take off computer time
             k=pick(input_list)
             b.hand.append(k)
             input_list.remove(k)
@@ -61,11 +69,6 @@ def set_draw_pile(input_list,output_list,num_normal_cards=2):
 
 def loop():
     global discard, restart_turn
-    
-    for e in players:
-        if len(e.hand) == 0:
-            print("Player", e, "wins!")
-            break
     
     color=Fore.WHITE
     if discard[-1] == "r":
@@ -92,10 +95,11 @@ def loop():
         discarded.clear()
     
     for i in players:
-        if len(i.hand) <= 0:
-            print("Player", e, "wins!")
-            game_over=True
         while True:
+            if len(i.hand) <= 0:
+                print(Fore.MAGENTA+"Player", Fore.MAGENTA+i.name, Fore.MAGENTA+"wins!")
+                winner=i.name
+                game_over=True
             if i.type == "HUMAN":
                 print("Your hand:", ", ".join(i.hand))
             if i.type == "HUMAN":
@@ -124,7 +128,7 @@ def loop():
                         continue
                     
                 if e == False:
-                    drawn_card=pick(cards)
+                    drawn_card=pick(draw_pile)
                     i.hand.append(drawn_card)
                     draw_pile.remove(drawn_card)
                     print(i.name,"drew",drawn_card)
@@ -148,13 +152,21 @@ def loop():
                 for h in special_cards[-1]:
                     if play[-1] == h[-1]:
                         if play[-1] == "s":
-                            i-=1
+                            if players.index(i)+2 > len(players)-1:
+                                i = players[0]
+                                #order.remove(players.index(i))
+                            else:
+                                i = players.index(i+2)
+                            
+                            #i-=1
                             
                 # Change the discard, and update hand        
                 discarded.append(play)
                 discard=play
-                i.hand.remove(play)
-                
+                try:
+                    i.hand.remove(play)
+                except Exception as k:
+                    print(Fore.RED+str(k))
                 # Check what color the player wants to do if they played a wild card. For bots, it just picks a color
                 if play in wild_cards:
                     while True:
@@ -180,4 +192,14 @@ if __name__ == "__main__":
     set_draw_pile(cards, draw_pile)
     dist_cards(draw_pile)
     print(draw_pile)
-    while not game_over: loop()
+    if keep_playing:
+        for i in players:
+            game_over=False
+            if winner != "":
+                players.remove(winner)
+            while not game_over: loop()
+    else:
+        while not game_over: loop()
+        exit()
+    
+    
