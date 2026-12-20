@@ -1,5 +1,5 @@
 # pycardz - base
-# Version 1.1.2 alpha
+# Version 1.1.3 alpha
 # the main file, includes game loop
 
 # [-1] == last char of str
