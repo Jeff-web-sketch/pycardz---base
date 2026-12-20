@@ -13,7 +13,8 @@ from common import pick
 from player import Player
 init(autoreset=True)
 from random import shuffle
-
+from player_util import *
+import os
 # Set vars
 # Cards (excluding wild cards) are formatted with number or first letter of name of card, and then the color
 cards=['1r', '2r', '3r', '4r', '5r', '6r', '7r', '8r', '9r','1b', '2b', '3b', '4b', '5b', '6b', '7b', '8b', '9b',
@@ -30,16 +31,15 @@ num_normal_cards=2 # Determine the number of each 'normal' card, cards like 1-9
 num_cards=7 # Starting cards
 game_over=False # Used in main loop
 
-# Define players. Todo: turn into files for players
-jeff=Player(p_type="HUMAN",name="Jeff")
-fred=Player(p_type="BOT",name="fred")
-bob=Player(p_type="BOT",name="bob")
-rob=Player(p_type="BOT",name="rob")
-leberts=Player(p_type="BOT",name="leberts")
+for o in os.listdir("players/"):
+    if o.endswith(".pcs"):
+        try:
+            load_player(o)
+        except Exception as p:
+            print(Fore.RED+str(p))
 
-players=[jeff,fred,bob,rob,leberts]
+players=return_players()
 all_players=players
-
 winner=""
 keep_playing=True
 
