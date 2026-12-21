@@ -91,10 +91,11 @@ def loop():
         print(Fore.LIGHTMAGENTA_EX+"Reshuffling cards")
         # add stuff to reshuffle
         shuffled_deck=[]
-        for m in range(): # Shuffle the discard a bunch before replenishing the draw pile
+        for m in range(10): # Shuffle the discard a bunch before replenishing the draw pile
             discarded.shuffle()
-        for n in discard:
-            draw_pile.append(n)
+        for n in discarded:
+            if n not == discard:
+                draw_pile.append(n)
         discarded.clear()
     
     for i in players:
@@ -199,7 +200,6 @@ def loop():
 if __name__ == "__main__":
     set_draw_pile(cards, draw_pile)
     dist_cards(draw_pile)
-    print(draw_pile)
     if keep_playing:
         for i in players:
             game_over=False
