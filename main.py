@@ -11,10 +11,11 @@
 from colorama import *
 from common import pick
 from player import Player
-init(autoreset=True)
 from random import shuffle
 from player_util import *
 import os
+init(autoreset=True)
+
 # Set vars
 # Cards (excluding wild cards) are formatted with number or first letter of name of card, and then the color
 cards=['1r', '2r', '3r', '4r', '5r', '6r', '7r', '8r', '9r','1b', '2b', '3b', '4b', '5b', '6b', '7b', '8b', '9b',
@@ -34,6 +35,7 @@ round_num=0 # Show what round you are on
 winner="" # Show who the winner is
 keep_playing=True # Keep playing even after the winner is determined
 restart_turn=False # Determine if the player's turn needs to be restarted
+leader_board=[] # Keep track of the winners, only if keep_playing is set to true
 
 # Load players
 for o in os.listdir("players/"):
@@ -105,6 +107,7 @@ def loop():
                 print(Fore.MAGENTA+"Player", Fore.MAGENTA+i.name, Fore.MAGENTA+"wins!")
                 winner=i.name
                 game_over=True
+                break
             if i.type == "HUMAN":
                 print(Fore.MAGENTA+f"Your hand:  {', '.join(i.hand)}")
             if i.type == "HUMAN":
@@ -203,12 +206,17 @@ if __name__ == "__main__":
     dist_cards(draw_pile)
     if keep_playing:
         for i in players:
-            game_over=False
-            if winner != "":
-                players.remove(winner)
-            while not game_over: loop()
+            if len(players) > 1:
+                game_over=False
+                if winner != "":
+                    players.remove(winner)
+                    winner=""
+                    leader_board.append(winner)
+                while not game_over: loop()
     else:
         while not game_over: loop()
         exit()
+    for q in leader_board:
+        print(str(i+1)+q)
     
     
