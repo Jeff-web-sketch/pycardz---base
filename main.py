@@ -30,26 +30,27 @@ draw_pile=[] # Cards not currently in use
 num_normal_cards=2 # Determine the number of each 'normal' card, cards like 1-9
 num_cards=7 # Starting cards
 game_over=False # Used in main loop
-round_num=0
+round_num=0 # Show what round you are on
+winner="" # Show who the winner is
+keep_playing=True # Keep playing even after the winner is determined
+restart_turn=False # Determine if the player's turn needs to be restarted
 
+# Load players
 for o in os.listdir("players/"):
     if o.endswith(".pcs"):
         try:
             load_player(o)
         except Exception as p:
             print(Fore.RED+str(p))
-
+            
 players=return_players()
 all_players=players
-winner=""
-keep_playing=True
-restart_turn=False
 
 def dist_cards(input_list, num_cards=7, shuffles=10):
     for b in players:
         for i in range(shuffles): # Make sure the cards are really shuffled
             shuffle(input_list)
-        for i in range(num_cards): # Get randint from other laptop. Take off computer time
+        for i in range(num_cards):
             k=pick(input_list)
             b.hand.append(k)
             input_list.remove(k)
@@ -94,7 +95,7 @@ def loop():
         for m in range(10): # Shuffle the discard a bunch before replenishing the draw pile
             discarded.shuffle()
         for n in discarded:
-            if n not == discard:
+            if n != discard:
                 draw_pile.append(n)
         discarded.clear()
     
